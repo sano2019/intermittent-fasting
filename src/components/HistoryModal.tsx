@@ -32,7 +32,7 @@ export function HistoryModal({
   onDelete,
   onUpdate,
 }: HistoryModalProps) {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const [currentPage, setCurrentPage] = useState(1);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editStart, setEditStart] = useState("");
@@ -50,7 +50,7 @@ export function HistoryModal({
     safePage * pageSize
   );
 
-  const formatHeaderDate = (startTime: string, endTime: string) => {
+  const formatHeaderParts = (startTime: string, endTime: string) => {
     const s = new Date(startTime || Date.now());
     const e = new Date(endTime || startTime || Date.now());
     const days = [
@@ -64,11 +64,36 @@ export function HistoryModal({
     ];
     const dayName = days[s.getDay()];
 
+    const currentYear = new Date().getFullYear();
+    const showYear = s.getFullYear() !== currentYear;
+    const locale = lang === "en" ? "en-GB" : lang;
+    const datePart = s.toLocaleDateString(locale, {
+      day: "numeric",
+      month: "short",
+      ...(showYear ? { year: "numeric" } : {}),
+    });
+
     const pad = (n: number) => String(n).padStart(2, "0");
     const sTime = `${pad(s.getHours())}:${pad(s.getMinutes())}`;
     const eTime = `${pad(e.getHours())}:${pad(e.getMinutes())}`;
 
-    return `${dayName} ${sTime} → ${eTime}`;
+    const startMidnight = new Date(
+      s.getFullYear(),
+      s.getMonth(),
+      s.getDate()
+    ).getTime();
+    const endMidnight = new Date(
+      e.getFullYear(),
+      e.getMonth(),
+      e.getDate()
+    ).getTime();
+    const dayDiff = Math.round((endMidnight - startMidnight) / 86400000);
+    const daySuffix = dayDiff > 0 ? ` (+${dayDiff}d)` : "";
+
+    return {
+      dateLabel: `${dayName}, ${datePart}`,
+      timeRange: `${sTime} → ${eTime}${daySuffix}`,
+    };
   };
 
   const formatDuration = (ms: number) => {
@@ -142,25 +167,32 @@ export function HistoryModal({
           {pageRecords.length === 0 ? (
             <div className="history-empty">{t("history.empty")}</div>
           ) : (
-            pageRecords.map((rec) => (
-              <HistoryItemRow
-                key={rec.id}
-                record={rec}
-                isEditing={editingId === rec.id}
-                editStart={editStart}
-                editEnd={editEnd}
-                editPattern={editPattern}
-                formattedDate={formatHeaderDate(rec.startTime, rec.endTime)}
-                formattedDuration={formatDuration(rec.durationMs)}
-                onStartEdit={startEdit}
-                onCancelEdit={() => setEditingId(null)}
-                onSaveEdit={saveEdit}
-                onEditStartChange={setEditStart}
-                onEditEndChange={setEditEnd}
-                onEditPatternChange={setEditPattern}
-                onRequestDelete={(id) => setPendingDeleteId(id)}
-              />
-            ))
+            pageRecords.map((rec) => {
+              const { dateLabel, timeRange } = formatHeaderParts(
+                rec.startTime,
+                rec.endTime
+              );
+              return (
+                <HistoryItemRow
+                  key={rec.id}
+                  record={rec}
+                  isEditing={editingId === rec.id}
+                  editStart={editStart}
+                  editEnd={editEnd}
+                  editPattern={editPattern}
+                  formattedDate={dateLabel}
+                  formattedTimeRange={timeRange}
+                  formattedDuration={formatDuration(rec.durationMs)}
+                  onStartEdit={startEdit}
+                  onCancelEdit={() => setEditingId(null)}
+                  onSaveEdit={saveEdit}
+                  onEditStartChange={setEditStart}
+                  onEditEndChange={setEditEnd}
+                  onEditPatternChange={setEditPattern}
+                  onRequestDelete={(id) => setPendingDeleteId(id)}
+                />
+              );
+            })
           )}
         </div>
 

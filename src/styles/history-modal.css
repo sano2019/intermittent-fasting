@@ -57,10 +57,26 @@
   border-bottom: none;
 }
 
+.history-item-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
 .history-item-date {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.history-item-time {
   font-size: 0.8rem;
   color: var(--muted);
-  margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .history-item-main {
@@ -68,6 +84,13 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.history-item-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .history-badge {

@@ -9,6 +9,7 @@ export interface HistoryItemRowProps {
   editEnd: string;
   editPattern: FastingPattern;
   formattedDate: string;
+  formattedTimeRange: string;
   formattedDuration: string;
   onStartEdit: (record: FastRecord) => void;
   onCancelEdit: () => void;
@@ -26,6 +27,7 @@ export function HistoryItemRow({
   editEnd,
   editPattern,
   formattedDate,
+  formattedTimeRange,
   formattedDuration,
   onStartEdit,
   onCancelEdit,
@@ -39,7 +41,10 @@ export function HistoryItemRow({
 
   return (
     <div className="history-item">
-      <div className="history-item-date">{formattedDate}</div>
+      <div className="history-item-header">
+        <span className="history-item-date">{formattedDate}</span>
+        <span className="history-item-time">{formattedTimeRange}</span>
+      </div>
 
       <div className="history-item-main">
         <span className="history-badge">{record.pattern}</span>
@@ -51,25 +56,27 @@ export function HistoryItemRow({
           title={record.completed ? t("status.done") : t("status.missed")}
         />
 
-        <button
-          type="button"
-          className="history-action-btn"
-          title="Edit record"
-          aria-label="Edit record"
-          onClick={() => onStartEdit(record)}
-        >
-          ✏️
-        </button>
+        <div className="history-item-actions">
+          <button
+            type="button"
+            className="history-action-btn"
+            title="Edit record"
+            aria-label="Edit record"
+            onClick={() => onStartEdit(record)}
+          >
+            ✏️
+          </button>
 
-        <button
-          type="button"
-          className="history-action-btn"
-          title="Delete record"
-          aria-label="Delete record"
-          onClick={() => onRequestDelete(record.id)}
-        >
-          🗑️
-        </button>
+          <button
+            type="button"
+            className="history-action-btn"
+            title="Delete record"
+            aria-label="Delete record"
+            onClick={() => onRequestDelete(record.id)}
+          >
+            🗑️
+          </button>
+        </div>
       </div>
 
       {isEditing && (
